@@ -22,7 +22,7 @@ Not a meal planner, not a recipe discovery app, no household sharing (see the TH
 
 **Product Hunt.** Launch 1329488 "Samaan Pantry" was submitted on 24 Nov 2026 and is scheduled for Sunday 6 Dec 2026, 00:00 Pacific. Copy lives in `docs/launch/copy.md`. Edits to a scheduled launch can be public; get Haaris's OK first.
 
-**main is 1.8.** `MARKETING_VERSION = 1.8` (#98, merged 23 Nov 2026). 1.8 (218), built from the #98 branch, is the live App Store version. Train through 1.6 plus server transcription PRs A–D (#83/#84/#86/#92/#93), dark/tinted icons (#90), gallery review doc (#91), and `revenuecat-sync` on the v1 subscribers endpoint (#94). Build numbers come from Xcode Cloud, not the repo. `CURRENT_PROJECT_VERSION` in the pbxproj is **not** the App Store Connect build number.
+**main is 1.8.1** once #104 merges (`MARKETING_VERSION = 1.8.1`; 1.8 came from #98). 1.8 (218), built from the #98 branch, is the live App Store version. App Store Connect closes a released version to new builds, so bump `MARKETING_VERSION` after each release or Xcode Cloud uploads fail. Train through 1.6 plus server transcription PRs A–D (#83/#84/#86/#92/#93), dark/tinted icons (#90), gallery review doc (#91), and `revenuecat-sync` on the v1 subscribers endpoint (#94). Build numbers come from Xcode Cloud, not the repo. `CURRENT_PROJECT_VERSION` in the pbxproj is **not** the App Store Connect build number.
 
 **Xcode Cloud archives every branch.** The single `Default` workflow archives (App Store eligible) on any branch push, and each run uploads a TestFlight build. Put `[ci skip]` in the latest commit message for docs-only pushes. App Review submission is still a manual App Store Connect step; never submit without Haaris's explicit OK.
 
