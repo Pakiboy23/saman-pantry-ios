@@ -1,5 +1,5 @@
 # Project Memory
-Last updated: 2026-11-24 | Branch: main
+Last updated: 2026-11-28 | Branch: main
 Memory health: 8/10
 
 ## Project Overview
@@ -15,6 +15,7 @@ Samaan Pantry: iOS pantry app for one desi kitchen. SwiftUI + SwiftData + Supaba
 - **Open question:** owner-console items below are unconfirmed; ask, don't assume.
 
 ## Completed
+- 2026-11-28 THESIS v2: recipe first, decided by Haaris. Launch accessibility fixes on branch `launch-a11y-thesis-v2` (paywall Not now, mark-bought row and stock status for VoiceOver, header traits, 44 pt targets, restock confirmation + haptic, still-working text, Home card copy, save 37%). Audit: Notion Samaan.Tech › Projects, Nov 28.
 - 2026-11-25 Supabase org moved to Pro; ElevenLabs moved from free to Creator (both verified via API).
 - 2026-11-24 1.8 live on the App Store. Product Hunt launch submitted for 2026-12-06; maker comment pricing line now says "5 recipe extractions, no card". Docs: skill/MEMORY/copy/runbooks match 1.8 live, `revenuecat-sync` #94 deployed (v11), hosted privacy page verified (updated 2026-11-21).
 - 2026-11-23 Community opt-in for every recipe (#98); migration `20261123000000_community_opt_in` applied. 1.7 live; 1.8 (218) submitted to App Review.
@@ -125,11 +126,11 @@ Samaan Pantry: iOS pantry app for one desi kitchen. SwiftUI + SwiftData + Supaba
 ## Strategic decisions (do not reopen)
 - Primary user: 25-35 diaspora adult, solo kitchen, single device
 - Household/sharing: v2 only, conditions in THESIS.md. Private family cookbooks are not household mode.
-- Core loop: low → list → shop → bought → pantry updates
+- Core loop (THESIS v2, 28 Nov 2026): capture → extract → keep → cook → missing ingredients to a list → mark bought → pantry updates
 - Cuts approved: Prices tab (view deleted 2026-08-29), Scanner as top-level tab, Settings as tab, PantryListView / AddPantryView (deleted 2026-09-05), ReorderView / ReorderItemRow (deleted 2026-09-17)
 - Scanner stays inside Add Item. It is a data-entry method, not a destination
 - Cultural specificity is the moat — no generic mode
-- Pantry-first: recipes support the shopping list. The public community book and private family cookbooks are intentional.
+- Recipe first (THESIS v2, decided by Haaris 28 Nov 2026): the pantry and lists are the kitchen around the recipe. The public Community book and private family cookbooks are intentional.
 - Guest browse stays. Do not restore a login wall.
 
 ## Known issues (open)
@@ -138,8 +139,6 @@ Samaan Pantry: iOS pantry app for one desi kitchen. SwiftUI + SwiftData + Supaba
 - Live `revenuecat-webhook` is a hand-deployed variant, not the repo file, and does not revoke TRANSFER donors.
 - `asr-bakeoff` is live in prod and not in the repo.
 - Leaked password protection is off (security advisor). The org is on Pro now, so it can be turned on in Auth settings.
-- App strings drift from `docs/launch/copy.md`: paywall "save 38%" (the math is 37.4%) and the Home card's "Paste a transcript to extract ingredients".
-- Positioning: THESIS.md and the strategic decisions above say pantry first; the App Store, site, and Product Hunt lead recipe first. Needs Haaris's decision.
 
 ## Key Files
 | File | Purpose |
