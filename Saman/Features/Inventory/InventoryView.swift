@@ -128,7 +128,8 @@ struct InventoryView: View {
                     Image(systemName: "gearshape")
                         .font(.system(size: 16))
                         .foregroundStyle(Color.inkKohlSoft)
-                        .frame(width: 36, height: 36)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
                 .accessibilityLabel("Settings")
                 // Add item
@@ -140,7 +141,10 @@ struct InventoryView: View {
                         .foregroundStyle(Color.surfaceDoodh)
                         .frame(width: 36, height: 36)
                         .background(Color.brandSaag, in: RoundedRectangle(cornerRadius: 10))
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
+                .accessibilityLabel("Add item")
             }
             .padding(.horizontal, Samaan.Space.md)
             .padding(.vertical, 12)

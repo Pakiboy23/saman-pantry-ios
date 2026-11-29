@@ -36,7 +36,9 @@ final class AppStoreScreenshotUITests: XCTestCase {
     func testShoppingListIsMidCheckout() throws {
         let app = launch(scene: "shoppingList")
         XCTAssertTrue(app.descendants(matching: .any)["screenshot.shoppingList"].waitForExistence(timeout: 12))
-        XCTAssertTrue(app.staticTexts["Atta"].waitForExistence(timeout: 8) || app.staticTexts["Paneer"].exists)
+        // Each row is one accessible button labeled "<name>, <qty> <unit>".
+        let row = { (name: String) in app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch }
+        XCTAssertTrue(row("Atta").waitForExistence(timeout: 8) || row("Paneer").exists)
         attach(app, name: "03-shopping-list")
     }
 

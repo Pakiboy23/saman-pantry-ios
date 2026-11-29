@@ -24,7 +24,10 @@ struct SamaanHeader: View {
                         .foregroundStyle(Color.surfaceDoodh)
                         .frame(width: 36, height: 36)
                         .background(Color.brandSaag, in: RoundedRectangle(cornerRadius: 10))
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
+                .accessibilityLabel("Add")
             }
         }
         .padding(.horizontal, Samaan.Space.md)
@@ -69,9 +72,13 @@ struct SamaanSectionHeader: View {
                 .foregroundStyle(color)
                 .kerning(0.8)
                 .fixedSize()
+                // Read "Running low", not spelled-out caps, and show up in the headings rotor.
+                .accessibilityLabel(title)
+                .accessibilityAddTraits(.isHeader)
             Rectangle()
                 .frame(height: 1)
                 .foregroundStyle(color.opacity(0.2))
+                .accessibilityHidden(true)
         }
         .padding(.horizontal, Samaan.Space.md)
         .padding(.top, 12)
@@ -91,6 +98,7 @@ struct ItemCard: View {
                 .font(.system(size: 22))
                 .frame(width: 46, height: 46)
                 .background(Color.surfaceAtta, in: RoundedRectangle(cornerRadius: 10))
+                .accessibilityHidden(true)
 
             // Name + detail
             VStack(alignment: .leading, spacing: 3) {
@@ -117,6 +125,7 @@ struct ItemCard: View {
                     Text(item.stockStatus.dot)
                         .font(.system(size: 10))
                         .foregroundStyle(item.stockStatus.color)
+                        .accessibilityLabel(item.stockStatus.accessibilityLabel)
                     Text("\(item.quantity)")
                         .font(.samaanMono(18).weight(.semibold))
                         .foregroundStyle(item.stockStatus.color)

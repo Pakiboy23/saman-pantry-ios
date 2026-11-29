@@ -1,11 +1,11 @@
 ---
 name: samaan-pantry-expert
-description: Expert for Samaan Pantry (Pakiboy23/saman-pantry-ios), a native iOS pantry for one desi kitchen. Use for SwiftUI, SwiftData, Supabase sync, recipe capture (recording, audio file, link, paste), the public family recipe book, private family cookbooks, Samaan Pro, or App Store release work. THESIS.md wins product arguments.
+description: Expert for Samaan Pantry (Pakiboy23/saman-pantry-ios), a native iOS app for desi family recipes, with the pantry and lists around them. Use for SwiftUI, SwiftData, Supabase sync, recipe capture (recording, audio file, link, paste), the public family recipe book, private family cookbooks, Samaan Pro, or App Store release work. THESIS.md wins product arguments.
 ---
 
 # Samaan Pantry expert
 
-Native iOS. SwiftUI + SwiftData + Supabase (`mcknboqvblbonmaebmjg`) + RevenueCat. Thesis: one person, one desi kitchen, one loop: low → list → shop → bought → pantry updates. THESIS.md wins on product questions.
+Native iOS. SwiftUI + SwiftData + Supabase (`mcknboqvblbonmaebmjg`) + RevenueCat. Thesis (v2, 28 Nov 2026): recipe first. Capture a family recipe, keep it in the words they said, cook, and let the list and pantry follow: capture → extract → keep → cook → list → bought → pantry updates. THESIS.md wins on product questions.
 
 Not a meal planner, not a recipe discovery app, no household sharing (see the THESIS gates). The public community book and private family cookbooks are intentional and are not household mode.
 
@@ -22,7 +22,7 @@ Not a meal planner, not a recipe discovery app, no household sharing (see the TH
 
 **Product Hunt.** Launch 1329488 "Samaan Pantry" was submitted on 24 Nov 2026 and is scheduled for Sunday 6 Dec 2026, 00:00 Pacific. Copy lives in `docs/launch/copy.md`. Edits to a scheduled launch can be public; get Haaris's OK first.
 
-**main is 1.8.** `MARKETING_VERSION = 1.8` (#98, merged 23 Nov 2026). 1.8 (218), built from the #98 branch, is the live App Store version. Train through 1.6 plus server transcription PRs A–D (#83/#84/#86/#92/#93), dark/tinted icons (#90), gallery review doc (#91), and `revenuecat-sync` on the v1 subscribers endpoint (#94). Build numbers come from Xcode Cloud, not the repo. `CURRENT_PROJECT_VERSION` in the pbxproj is **not** the App Store Connect build number.
+**main is 1.8.1** once #104 merges (`MARKETING_VERSION = 1.8.1`; 1.8 came from #98). 1.8 (218), built from the #98 branch, is the live App Store version. App Store Connect closes a released version to new builds, so bump `MARKETING_VERSION` after each release or Xcode Cloud uploads fail. Train through 1.6 plus server transcription PRs A–D (#83/#84/#86/#92/#93), dark/tinted icons (#90), gallery review doc (#91), and `revenuecat-sync` on the v1 subscribers endpoint (#94). Build numbers come from Xcode Cloud, not the repo. `CURRENT_PROJECT_VERSION` in the pbxproj is **not** the App Store Connect build number.
 
 **Xcode Cloud archives every branch.** The single `Default` workflow archives (App Store eligible) on any branch push, and each run uploads a TestFlight build. Put `[ci skip]` in the latest commit message for docs-only pushes. App Review submission is still a manual App Store Connect step; never submit without Haaris's explicit OK.
 
@@ -62,6 +62,8 @@ Not a meal planner, not a recipe discovery app, no household sharing (see the TH
 
 ## Non-negotiables (from THESIS.md)
 
+- Andaza stays andaza. Never guess a number the speaker didn't say.
+- Every recipe is private until its owner shares it.
 - Mark bought must restock pantry. No lying to the user.
 - Pantry and shopping list are one loop.
 - No feature unless it advances the core loop.
@@ -117,8 +119,8 @@ These live outside the repo. Ask Haaris or check the console before stating eith
 
 1. Owner, before the Product Hunt launch (6 Dec 2026): confirm auth email SMTP and rate limits, and turn on leaked password protection. Supabase Pro and ElevenLabs Creator are done (25 Nov 2026).
 2. Owner: decide whether to replace the hand-deployed webhook with the repo version (#78, TRANSFER donor revoke).
-3. Next app build: fix the copy drift listed in `docs/launch/copy.md` ("save 38%", the Home card's "Paste a transcript to extract ingredients").
-4. Haaris: settle positioning. THESIS.md says pantry first; every public surface says recipe first.
+3. Done in the launch-fixes PR: paywall fixture "save 37%", Home capture card copy, and THESIS v2 (recipe first).
+4. After launch: Dynamic Type through the theme, stock navigation bars, dark-mode contrast. See the Nov 28 audit in Notion (Samaan.Tech › Projects).
 5. Household mode only after the THESIS gates.
 
 #78 (sandbox webhook + TRANSFER donors) and #79 (family copies stay out of Community) are on `main`. #78 is not what the live webhook runs. #94 is on `main` and deployed (`revenuecat-sync` v11).
