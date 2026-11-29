@@ -27,7 +27,7 @@ Store (released 24 Nov 2026).
 
 Recipe first. The pantry and lists are the kitchen around the recipe, not the
 lead. This supersedes the pantry-first shot list in `app-store-gallery-review.md`.
-THESIS.md still says pantry first and needs a decision from Haaris.
+THESIS.md v2 (28 Nov 2026) matches: recipe first.
 
 ## Lines
 
@@ -101,7 +101,6 @@ on 1.7 sees recordings labeled "in the family book" until they update.
   recipe you save. $7.99 a month or $59.99 a year. The yearly plan saves 37%.
 - Purchases are handled by Apple. Restore Purchases is in Settings.
 - No lifetime plan. Do not mention one.
-- The in-app paywall says "save 38%". The math is 37.4%. Fix the app string.
 
 ## Privacy line
 
@@ -153,12 +152,12 @@ lifetime plan, "coming soon" family cookbooks, Android.
 1. Done: Community is opt-in (PR #98). The migration was applied on 23 Nov 2026
    and 1.8 went live on 24 Nov 2026 (Apple's public lookup in US, GB, CA, IN,
    PK, AE, AU, and SG), so Product Hunt visitors get the Share to Community build.
-2. App strings that drift from this file: the paywall's "save 38%" and the Home
-   card's "Paste a transcript to extract ingredients". Fix in the next build.
+2. Done: the paywall fixture now says "save 37%" and the Home card says "Record,
+   paste a link, or type it out". Both ship in the next build.
    ("Family book" for Community is gone from the app strings in 1.8.)
 3. The App Store seller line and the Product Hunt maker both show Syed Shariff.
    The website says Haaris Shariff. Pick one.
-4. THESIS.md says pantry first. Every public surface now says recipe first.
+4. Done: THESIS.md v2 (28 Nov 2026) is recipe first, matching every public surface.
 5. Product Hunt video: it is the 1.7 cut. Check it doesn't show a recording
    labeled "in the family book".
 6. Product Hunt gallery: Product Hunt suggests the first image show the app in

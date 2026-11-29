@@ -31,6 +31,21 @@ struct SamaanPaywallView: View {
             Color.surfaceDoodh.ignoresSafeArea()
             content
         }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            // A visible way out. Swipe-down alone is a hidden, gesture-only exit.
+            HStack {
+                Spacer()
+                Button("Not now") { dismiss() }
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(Color.brandSaag)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
+                    .disabled(isPurchasing)
+                    .accessibilityIdentifier("paywall.close")
+            }
+            .padding(.horizontal, Samaan.Space.md)
+            .background(Color.surfaceDoodh)
+        }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             footerLinks
                 .padding(.top, 10)

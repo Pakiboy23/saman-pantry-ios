@@ -100,4 +100,14 @@ enum StockStatus: Equatable {
     }
 
     var isAttention: Bool { self != .inStock }
+
+    /// Spoken status for VoiceOver. The dot glyph and color alone say nothing.
+    var accessibilityLabel: String {
+        switch self {
+        case .inStock:  return "In stock"
+        case .low:      return "Running low"
+        case .expiring: return "Expiring soon"
+        case .out:      return "Out"
+        }
+    }
 }

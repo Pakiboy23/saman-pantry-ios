@@ -38,6 +38,7 @@ struct RecipeCaptureView: View {
     @State private var captureIsActive = true
     @State private var captureGeneration = UUID()
     @State private var showPaywall = false
+    @State private var showStillWorking = false
 
     enum Phase { case idle, extracting, reviewing, adding, done }
 
@@ -346,7 +347,30 @@ struct RecipeCaptureView: View {
             Text(loadingMessage)
                 .font(.system(size: 14))
                 .foregroundStyle(Color.inkKohlSoft)
+            if showStillWorking {
+                Text(stillWorkingMessage)
+                    .font(.footnote)
+                    .foregroundStyle(Color.inkKohlSoft)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, Samaan.Space.lg)
+                    .transition(.opacity)
+            }
         }
+        // Server transcription can run well past a minute. After a few seconds,
+        // say so, so a long wait doesn't read as a frozen app.
+        .task {
+            showStillWorking = false
+            try? await Task.sleep(for: .seconds(5))
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeIn(duration: 0.3)) { showStillWorking = true }
+            AccessibilityNotification.Announcement(stillWorkingMessage).post()
+        }
+    }
+
+    private var stillWorkingMessage: String {
+        if phase == .adding { return "Still saving. Almost there." }
+        if transcribingAudio { return "Still working. Long recordings can take a minute or two." }
+        return "Still working. This can take a moment."
     }
 
     private var loadingMessage: String {
