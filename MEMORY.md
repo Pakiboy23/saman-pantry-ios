@@ -1,4 +1,6 @@
 # Project Memory
+Last updated: 2026-11-24 | Branch: main
+Memory health: 9/10
 Last updated: 2026-11-27 | Branch: main
 Memory health: 9/10
 Last updated: 2026-11-28 | Branch: main
@@ -23,17 +25,13 @@ Samaan Pantry: iOS pantry app for one desi kitchen. SwiftUI + SwiftData + Supaba
 - 2026-11-24 1.8 live on the App Store. Product Hunt launch submitted for 2026-12-06; maker comment pricing line now says "5 recipe extractions, no card". Docs: skill/MEMORY/copy/runbooks match 1.8 live, `revenuecat-sync` #94 deployed (v11), hosted privacy page verified (updated 2026-11-21).
 - 2026-11-23 Community opt-in for every recipe (#98); migration `20261123000000_community_opt_in` applied. 1.7 live; 1.8 (218) submitted to App Review.
 - 2026-11-20 Docs: skill/MEMORY/runbooks match 1.7, PRs C/D shipped, `revenuecat-sync` v1 key (#94). Live sync still unverified as v8.
-- 2026-11-18 `revenuecat-sync` uses v1 `REVENUECAT_SECRET_API_KEY` and `/subscribers` (#94).
-- 2026-11-18 Privacy manifest matches the live App Privacy label (#93); PR D disclosures (#92).
-- 2026-11-16 Server transcription PR C (#86): record to file, upload, Apple recognizer gone.
-- 2026-11-16 Server transcription PR A (#83) merged and deployed as `extract-recipe` v19 with Haaris's OK. Spec merged (#82).
-- 2026-11-16 Sandbox webhook filter + TRANSFER donor revoke on `main` (#78). Live webhook differs, see Server above.
+- 2026-11-18 `revenuecat-sync` uses v1 `REVENUECAT_SECRET_API_KEY` and `/subscribers` (#94). Privacy manifest matches the live App Privacy label (#93); PR D disclosures (#92).
+- 2026-11-16 Server transcription PR C (#86): record to file, upload, Apple recognizer gone. PR A (#83) deployed as `extract-recipe` v19 with Haaris's OK; spec merged (#82). Sandbox webhook filter + TRANSFER donor revoke on `main` (#78) — the live webhook differs, see Server above.
 - 2026-11-06 Docs: skill and MEMORY match 1.6 including #71/#74/#76/#79. Runbooks: `docs/billing-and-extract-quota.md`, `docs/analytics.md`, `docs/family-cookbooks.md`. Prior docs PRs #72 and #80 never merged.
 - 2026-11-01 Family `saveCopy` stays a private `.url` recipe and does not auto-publish to Community (#79).
-- 2026-10-24 Family cookbooks for 1.6 (#74): private families, invites, snapshots, RevenueCat webhook/sync in-repo. Go-steps in `docs/family-books-go-steps.md`.
 - 2026-10-26 Identify RevenueCat with the Supabase user id (#76).
-- 2026-10-21 HeyCatch bind only for signed-in users (#71). HeyCatch product analytics (#69). Marketing 1.6.
-- 2026-10-15 Samaan copy / gender-neutral demo strings (#70).
+- 2026-10-24 Family cookbooks for 1.6 (#74): private families, invites, snapshots, RevenueCat webhook/sync in-repo. Go-steps in `docs/family-books-go-steps.md`.
+- 2026-10-21 HeyCatch bind only for signed-in users (#71). HeyCatch product analytics (#69). Marketing 1.6. Samaan copy / gender-neutral demo strings (#70, 10-15).
 - 2026-10-12 Family book opt-in for link recipes (#68, migration 012). Billing free-tier + Pro paywall + first-launch onboarding (#66, migration 011). Marketing 1.5 (#67).
 - 2026-10-04..08 1.3 (133) released; full transcript across pauses (#49), marketing 1.3.1 (#50). On-device transcription of a recording or audio file (#46); public family recipe book for transcript saves (#44). Atomic 5/day quota (#58), cross-owner card mutations blocked (#57), JSON-LD budget (#54), Int-conversion crash (#56), both 009 migrations applied. Link-shaped miss errors (#60); stale auth sessions no longer restore signed-out accounts (#59). Parser hardening (#61); #63 meta/caption scan on main, not deployed.
 - 2026-09-25..26 Recipe link extraction (#39) shipped in 1.2 (119) with Samaan Pro; migrations 003-006 applied. Anonymous usage events + one-time Anthropic consent (#36) in 1.1 (106). 1.2 prices were Monthly $4.99 / Yearly $39.99 / Lifetime $79.99, **not** the current fixture.
