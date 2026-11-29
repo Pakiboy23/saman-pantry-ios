@@ -179,22 +179,29 @@ struct ItemDetailView: View {
         .toolbar(.hidden, for: .navigationBar)
         .safeAreaInset(edge: .top, spacing: 0) {
             VStack(spacing: 0) {
-                HStack(spacing: 12) {
+                HStack(spacing: 0) {
                     Button { dismiss() } label: {
                         Image(systemName: "chevron.left")
                             .font(.system(size: 17, weight: .semibold))
                             .foregroundStyle(Color.brandSaag)
+                            .frame(width: 44, height: 44, alignment: .leading)
+                            .contentShape(Rectangle())
                     }
+                    .accessibilityLabel("Back")
                     Text(item.name)
                         .font(.pantrySectionHead)
                         .foregroundStyle(Color.inkKohl)
                         .lineLimit(1)
+                        .accessibilityAddTraits(.isHeader)
                     Spacer()
                     Button { showDeleteConfirm = true } label: {
                         Image(systemName: "trash")
                             .font(.system(size: 16, weight: .semibold))
                             .foregroundStyle(Color.accentAnaar)
+                            .frame(width: 44, height: 44, alignment: .trailing)
+                            .contentShape(Rectangle())
                     }
+                    .accessibilityLabel("Delete \(item.name)")
                 }
                 .padding(.horizontal, Samaan.Space.md)
                 .padding(.vertical, 12)

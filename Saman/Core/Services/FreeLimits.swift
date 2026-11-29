@@ -46,7 +46,7 @@ enum FreeLimits {
     /// `Package.storeProduct.localizedPriceString`.
     static let monthlyPriceLabel = "$7.99 / month"
     static let yearlyPriceLabel = "$59.99 / year"
-    static let yearlySavingsLabel = "save 38%"
+    static let yearlySavingsLabel = "save 37%"
 
     static let proBenefits: [ProBenefit] = [
         ProBenefit(

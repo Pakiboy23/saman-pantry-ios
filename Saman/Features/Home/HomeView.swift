@@ -64,7 +64,8 @@ struct HomeView: View {
                 Image(systemName: "gearshape")
                     .font(.system(size: 16))
                     .foregroundStyle(Color.inkKohlSoft)
-                    .frame(width: 36, height: 36)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
             .accessibilityLabel("Settings")
             Button {
@@ -75,7 +76,10 @@ struct HomeView: View {
                     .foregroundStyle(Color.surfaceDoodh)
                     .frame(width: 36, height: 36)
                     .background(Color.brandSaag, in: RoundedRectangle(cornerRadius: 10))
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
+            .accessibilityLabel("Add item")
         }
         .padding(.horizontal, Samaan.Space.md)
         .padding(.vertical, 12)
@@ -176,12 +180,13 @@ struct HomeView: View {
                     .foregroundStyle(.white)
                     .frame(width: 48, height: 48)
                     .background(Color.brandSaag, in: RoundedRectangle(cornerRadius: 10))
+                    .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Capture a recipe")
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(Color.inkKohl)
-                    Text("Paste a transcript to extract ingredients")
+                    Text("Record, paste a link, or type it out")
                         .font(.system(size: 13))
                         .foregroundStyle(Color.inkKohlSoft)
                 }
@@ -220,6 +225,7 @@ private struct HomeRecipeRow: View {
                 .font(.system(size: 20))
                 .frame(width: 42, height: 42)
                 .background(Color.brandSaagSoft.opacity(0.3), in: RoundedRectangle(cornerRadius: 9))
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(recipe.title)
                     .font(.system(size: 15, weight: .medium))
@@ -277,10 +283,12 @@ private struct HomeLowStockRow: View {
                 .font(.system(size: 12))
                 .foregroundStyle(item.stockStatus.color)
                 .frame(width: 18)
+                .accessibilityHidden(true)
             Text(item.emoji)
                 .font(.system(size: 16))
                 .frame(width: 36, height: 36)
                 .background(Color.surfaceAtta, in: RoundedRectangle(cornerRadius: 8))
+                .accessibilityHidden(true)
             Text(item.name)
                 .font(.system(size: 15, weight: .medium))
                 .foregroundStyle(Color.inkKohl)

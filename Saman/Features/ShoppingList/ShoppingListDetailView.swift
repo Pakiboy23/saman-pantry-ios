@@ -9,6 +9,9 @@ struct ShoppingListDetailView: View {
     @Bindable var list: ShoppingList
     @State private var showAddItem = false
     @State private var showDeleteConfirm = false
+    @State private var restockNote: String?
+    @State private var boughtCount = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var pending: [ShoppingListItem] { list.items.filter { !$0.isPurchased }.sorted { ($0.product?.name ?? "") < ($1.product?.name ?? "") } }
     private var purchased: [ShoppingListItem] { list.items.filter { $0.isPurchased }.sorted { ($0.product?.name ?? "") < ($1.product?.name ?? "") } }
@@ -68,6 +71,28 @@ struct ShoppingListDetailView: View {
                     description: Text("Tap + to add items."))
             }
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if let restockNote {
+                RestockConfirmation(text: restockNote)
+                    .padding(.horizontal, Samaan.Space.md)
+                    .padding(.bottom, Samaan.Space.sm)
+                    .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .sensoryFeedback(.success, trigger: boughtCount)
+    }
+
+    /// Shows the restock that "mark bought" just made, so the loop's payoff is
+    /// visible. VoiceOver hears it too. Hides itself after a few seconds.
+    private func confirmRestock(of pantryItem: Item) {
+        let note = "\(pantryItem.name) restocked: \(pantryItem.quantity) \(pantryItem.unit)"
+        withAnimation(.easeOut(duration: 0.2)) { restockNote = note }
+        AccessibilityNotification.Announcement(note).post()
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(3))
+            guard restockNote == note else { return }
+            withAnimation(.easeIn(duration: 0.2)) { restockNote = nil }
+        }
     }
 
     private func toggle(_ item: ShoppingListItem) {
@@ -78,10 +103,13 @@ struct ShoppingListDetailView: View {
         // un-checking reverses it so the count can't drift.
         if !wasPurchased && item.isPurchased {
             Analytics.track(.listItemBought)
-            if PantryRestock.matchingItem(in: allItems, for: item) != nil {
+            boughtCount += 1
+            let pantryMatch = PantryRestock.matchingItem(in: allItems, for: item)
+            if pantryMatch != nil {
                 Analytics.track(.pantryRestocked)
             }
             PantryRestock.apply(items: allItems, for: item, by: item.quantity)
+            if let pantryMatch { confirmRestock(of: pantryMatch) }
         } else if wasPurchased && !item.isPurchased {
             PantryRestock.apply(items: allItems, for: item, by: -item.quantity)
         }
@@ -104,29 +132,59 @@ private struct ShoppingItemRow: View {
     let item: ShoppingListItem
     let onToggle: () -> Void
 
+    private var name: String { item.product?.name ?? "Unknown" }
+
     var body: some View {
-        HStack(spacing: 12) {
-            Button(action: onToggle) {
+        // The whole row is the control: a bigger target, and VoiceOver hears the
+        // item and its state as one element instead of a bare "circle, button".
+        Button(action: onToggle) {
+            HStack(spacing: 12) {
                 Image(systemName: item.isPurchased ? "checkmark.circle.fill" : "circle")
                     .foregroundStyle(item.isPurchased ? Color.brandSaag : Color.inkKohlSoft)
                     .font(.title3)
-            }
-            .buttonStyle(.plain)
 
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.product?.name ?? "Unknown")
-                    .strikethrough(item.isPurchased)
-                    .foregroundStyle(item.isPurchased ? Color.inkKohlSoft : Color.inkKohl)
-                HStack {
-                    Text("\(item.quantity) \(item.unit)").font(.caption)
-                    if let price = item.estimatedPrice {
-                        Text("·").font(.caption)
-                        Text(price, format: .currency(code: Locale.current.currency?.identifier ?? "USD"))
-                            .font(.caption)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(name)
+                        .strikethrough(item.isPurchased)
+                        .foregroundStyle(item.isPurchased ? Color.inkKohlSoft : Color.inkKohl)
+                    HStack {
+                        Text("\(item.quantity) \(item.unit)").font(.caption)
+                        if let price = item.estimatedPrice {
+                            Text("·").font(.caption)
+                            Text(price, format: .currency(code: Locale.current.currency?.identifier ?? "USD"))
+                                .font(.caption)
+                        }
                     }
+                    .foregroundStyle(Color.inkKohlSoft)
                 }
-                .foregroundStyle(Color.inkKohlSoft)
+                Spacer(minLength: 0)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(name), \(item.quantity) \(item.unit)")
+        .accessibilityValue(item.isPurchased ? "In cart" : "To buy")
+        .accessibilityHint(item.isPurchased ? "Moves it back to To Buy" : "Marks it bought")
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+// MARK: - Restock confirmation
+
+private struct RestockConfirmation: View {
+    let text: String
+
+    var body: some View {
+        Label(text, systemImage: "checkmark.circle.fill")
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(Color.inkKohl)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.surfaceMalai, in: RoundedRectangle(cornerRadius: Samaan.Radius.md))
+            .overlay(RoundedRectangle(cornerRadius: Samaan.Radius.md).stroke(Color.brandSaag.opacity(0.4), lineWidth: 1))
+            .accessibilityHidden(true) // announced once via AccessibilityNotification
     }
 }
