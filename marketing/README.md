@@ -17,27 +17,29 @@ no prices, URLs, awards or other-platform logos, and key content inside the safe
 | `app-store/screenshots/SamaanPantry-03-pantry-1179x2556.png` | Screenshot 3 | same |
 | `app-store/creative/Header-3840x1646.png` | App Store Connect → Header and Search Results → **Header** | 21:9, sRGB, no alpha |
 | `app-store/creative/SearchResults-3840x2560.png` | App Store Connect → Header and Search Results → **Search Results** | 3:2, sRGB, no alpha |
-| `launch-video/Samaan-Pantry-ProductHunt.mp4` | Product Hunt video (upload to YouTube as Unlisted, then paste the link) | 40s, 1920×1080, H.264, silent for now |
+| `launch-video/Samaan-Pantry-ProductHunt.mp4` | Product Hunt video (upload to YouTube as Unlisted, then paste the link) | 48s, 1920×1080, 25 fps, H.264, silent for now |
 
 The three screenshots came from the "Samaan Pantry: App Store gallery" design canvas (v1
 row). Screenshot 1 has "Ammi's" removed.
 
 ## Launch video
 
-Ten shots of exactly 4.0s on a **120 BPM** grid, so a 120 BPM track lands a cut every 8 beats:
+Ten shots of exactly 4.8s on a **100 BPM** grid, so a 100 BPM track lands a cut every 8 beats. The cut is built
+on a 4.0s grid at 30 fps, then slowed 1.2× to 25 fps (`SLOW=` in `render-video.sh`), which keeps every frame
+and adds no judder:
 
 | Time | Shot | Source |
 |---|---|---|
-| 0–4s | Brand open | animated (`src/shots.html?shot=brand`) |
-| 4–8s | **Tap Capture a recipe.** | real footage |
-| 8–12s | **Just talk it through.** Record, then "Listening." | real footage |
-| 12–16s | **However you say it.** "Theen packet frozen bhindi…" | animated |
-| 16–20s | **Words in. Recipe out.** Real spinners, sped up | real footage |
-| 20–24s | **Andaza stays andaza.** Red chili kept as said | animated |
-| 24–28s | **Check it. Save it.** Real Review and "Ingredients saved" | real footage (Nov 17, build 204) |
-| 28–32s | **Ready to cook.** The real recipe | `src/assets/bhindi-recipe-clean.png` ("from Mom" removed) |
-| 32–36s | **One book, the whole family.** | animated, made-up "Khan Family" |
-| 36–40s | End card, "Free on the App Store" | animated |
+| 0–4.8s | Brand open | animated (`src/shots.html?shot=brand`) |
+| 4.8–9.6s | **Tap Capture a recipe.** | real footage |
+| 9.6–14.4s | **Just talk it through.** Record, then "Listening." | real footage |
+| 14.4–19.2s | **However you say it.** "Theen packet frozen bhindi…" | animated |
+| 19.2–24s | **Words in. Recipe out.** Real spinners, sped up | real footage |
+| 24–28.8s | **Andaza stays andaza.** Red chili kept as said | animated |
+| 28.8–33.6s | **Check it. Save it.** Real Review and "Ingredients saved" | real footage (Nov 17, build 204) |
+| 33.6–38.4s | **Ready to cook.** The real recipe | `src/assets/bhindi-recipe-clean.png` ("from Mom" removed) |
+| 38.4–43.2s | **One book, the whole family.** | animated, made-up "Khan Family" |
+| 43.2–48s | End card, "Free on the App Store" | animated |
 
 The animated shots use the app's real dark UI. The real-footage shots use the same phone
 frame and caption layout.
@@ -68,7 +70,7 @@ by frame, so output doesn't depend on machine speed.
 
 ## Open items
 
-- **Music.** The video is silent. Pick a ~120 BPM track (YouTube Studio's Audio Library is
+- **Music.** The video is silent. Pick a ~100 BPM track (YouTube Studio's Audio Library is
   cleared for YouTube) and rebuild with `MUSIC=`.
 - **Footage resolution.** `nov17-bhindi-run.mov` was shared at 296×640, so the "Check it. Save it."
   shot is softer than the rest. Swap in the original full-resolution recording if it turns up.

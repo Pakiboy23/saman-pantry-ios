@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Builds the Product Hunt launch video: ten 4.0s shots on a 120 BPM grid
-# (each shot rendered 4.25s, joined with 0.25s crossfades), 1920x1080, H.264.
+# Builds the Product Hunt launch video: ten shots cut on a 4.0s grid at 30 fps
+# (each shot rendered 4.25s, joined with 0.25s crossfades), then slowed by
+# SLOW (default 1.2) to 25 fps: 4.8s shots, 100 BPM, 48s. Every source frame is
+# kept, none duplicated. 1920x1080, H.264.
 #
 # Raw screen recordings are NOT in the repo (they show personal files, family
 # names and the owner's voice). Put them in marketing/launch-video/footage/:
@@ -8,7 +10,7 @@
 #   nov17-bhindi-run.mov    the Nov 17 build-204 run: Review + "Ingredients saved"
 # Cut points below only use clean ranges (no file picker, no "Mom", no family book).
 #
-# Optional: MUSIC=path/to/track.mp3 (ideally 120 BPM) to score it.
+# Optional: MUSIC=path/to/track.mp3 (ideally 100 BPM) to score it.
 # Needs: node + playwright, ffmpeg, ImageMagick. Run scripts/fetch-fonts.sh first.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -20,6 +22,7 @@ for f in fonts/fonts-local.css "$OLD" "$NEW"; do test -f "$f" || { echo "missing
 rm -rf "$B"; mkdir -p "$B"
 
 SL=4.25; NF=128
+SLOW=${SLOW:-1.2}   # 1.2 -> 25 fps, 1.25 -> 24 fps; keep 30/SLOW a whole number
 X="-r 30 -c:v libx264 -crf 17 -preset medium -pix_fmt yuv420p"
 
 # 1) animated shots + captions for the real-footage shots
@@ -59,9 +62,13 @@ for s in $ORDER; do
   out="[x$i]"; [ $i -eq $((n-1)) ] && out="[vout]"
   FC="$FC${FC:+;}$prev[$i:v]xfade=transition=fade:duration=0.25:offset=$((i*4)).000$out"; prev=$out; i=$((i+1))
 done
-ffmpeg -v error -y $IN -filter_complex "$FC" -map "[vout]" $X -crf 18 "$B/video-silent.mp4"
+ffmpeg -v error -y $IN -filter_complex "$FC" -map "[vout]" $X -crf 18 "$B/video-grid.mp4"
 
-# 4) audio: the music track if given, otherwise a silent track (some players want one)
+# 4) slow it down: stretch time, drop the frame rate to match (no frame duplication)
+ffmpeg -v error -y -i "$B/video-grid.mp4" -vf "setpts=PTS*$SLOW" -r $(awk "BEGIN{print 30/$SLOW}") \
+  -c:v libx264 -crf 17 -preset medium -pix_fmt yuv420p "$B/video-silent.mp4"
+
+# 5) audio: the music track if given, otherwise a silent track (some players want one)
 OUT=$V/Samaan-Pantry-ProductHunt.mp4
 if [ -n "${MUSIC:-}" ]; then
   DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$B/video-silent.mp4")
