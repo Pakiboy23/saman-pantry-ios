@@ -13,21 +13,61 @@
       "idiom" : "universal"
     },
     {
+      "color" : {
+        "color-space" : "display-p3",
+        "components" : {
+          "alpha" : "1.000",
+          "blue" : "0.442",
+          "green" : "0.552",
+          "red" : "0.418"
+        }
+      },
       "appearances" : [
         {
           "appearance" : "luminosity",
           "value" : "dark"
         }
       ],
+      "idiom" : "universal"
+    },
+    {
       "color" : {
         "color-space" : "display-p3",
         "components" : {
           "alpha" : "1.000",
-          "blue" : "0.278",
-          "green" : "0.420",
-          "red" : "0.247"
+          "blue" : "0.089",
+          "green" : "0.134",
+          "red" : "0.079"
         }
       },
+      "appearances" : [
+        {
+          "appearance" : "contrast",
+          "value" : "high"
+        }
+      ],
+      "idiom" : "universal"
+    },
+    {
+      "color" : {
+        "color-space" : "display-p3",
+        "components" : {
+          "alpha" : "1.000",
+          "blue" : "0.442",
+          "green" : "0.505",
+          "red" : "0.424"
+        }
+      },
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        },
+        {
+          "appearance" : "contrast",
+          "value" : "high"
+        }
+      ],
       "idiom" : "universal"
     }
   ],

@@ -44,16 +44,13 @@ struct ShoppingListsView: View {
             }
             .background(Color.surfaceDoodh)
             .scrollContentBackground(.hidden)
-            .safeAreaInset(edge: .top, spacing: 0) {
-                VStack(spacing: 0) {
-                    SamaanHeader(subtitle: listSubtitle) {
-                        showAdd = true
-                    }
-                    Rectangle().frame(height: 1).foregroundStyle(Color.borderAkhrotSoft.opacity(0.5))
+            .navigationTitle("Lists")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Add", systemImage: "plus") { showAdd = true }
                 }
-                .background(Color.surfaceDoodh)
             }
-            .toolbar(.hidden, for: .navigationBar)
             .onAppear {
                 openScreenshotListIfNeeded()
             }
@@ -85,10 +82,6 @@ struct ShoppingListsView: View {
             }
         }
         .heycatchScreen("Lists")
-    }
-
-    private var listSubtitle: String {
-        lists.isEmpty ? "Plan your next shop" : "\(lists.count) list\(lists.count == 1 ? "" : "s")"
     }
 
     private func openScreenshotListIfNeeded() {

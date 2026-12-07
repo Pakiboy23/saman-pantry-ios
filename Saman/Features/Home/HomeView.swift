@@ -38,7 +38,15 @@ struct HomeView: View {
                 }
                 .background(Color.surfaceDoodh)
             }
-            .toolbar(.hidden, for: .navigationBar)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Settings", systemImage: "gearshape") { showSettings = true }
+                }
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Add item", systemImage: "plus") { showAdd = true }
+                }
+            }
             .sheet(isPresented: $showCapture)  { RecipeCaptureView() }
             .sheet(isPresented: $showAdd)       { AddItemView() }
             .sheet(isPresented: $showSettings)  { SettingsView() }
@@ -50,37 +58,15 @@ struct HomeView: View {
     // MARK: - Header
 
     private var topHeader: some View {
-        HStack(alignment: .bottom) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Samaan")
-                    .font(.cormorant(size: 28))
-                    .foregroundStyle(Color.inkKohl)
-                Text(greeting)
-                    .font(.system(size: 13))
-                    .foregroundStyle(Color.inkKohlSoft)
-            }
-            Spacer()
-            Button { showSettings = true } label: {
-                Image(systemName: "gearshape")
-                    .font(.system(size: 16))
-                    .foregroundStyle(Color.inkKohlSoft)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
-            }
-            .accessibilityLabel("Settings")
-            Button {
-                showAdd = true
-            } label: {
-                Image(systemName: "plus")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(Color.surfaceDoodh)
-                    .frame(width: 36, height: 36)
-                    .background(Color.brandSaag, in: RoundedRectangle(cornerRadius: 10))
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
-            }
-            .accessibilityLabel("Add item")
+        VStack(alignment: .leading, spacing: 2) {
+            Text("Samaan")
+                .font(.cormorant(size: 28))
+                .foregroundStyle(Color.inkKohl)
+            Text(greeting)
+                .font(.system(size: 13))
+                .foregroundStyle(Color.inkKohlSoft)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, Samaan.Space.md)
         .padding(.vertical, 12)
     }
@@ -230,7 +216,7 @@ private struct HomeRecipeRow: View {
                 Text(recipe.title)
                     .font(.system(size: 15, weight: .medium))
                     .foregroundStyle(Color.inkKohl)
-                    .lineLimit(1)
+                    .samaanNameLineLimit()
                 Text(recipe.createdAt, format: .dateTime.day().month(.abbreviated).year())
                     .font(.system(size: 12))
                     .foregroundStyle(Color.inkKohlSoft)
@@ -292,7 +278,7 @@ private struct HomeLowStockRow: View {
             Text(item.name)
                 .font(.system(size: 15, weight: .medium))
                 .foregroundStyle(Color.inkKohl)
-                .lineLimit(1)
+                .samaanNameLineLimit()
             Spacer()
             Text(statusLabel(item.stockStatus))
                 .font(.samaanMono(11))

@@ -24,110 +24,81 @@ struct RecipesView: View {
 
     var body: some View {
         NavigationStack {
-            Group {
-                switch shelf {
-                case .yours:
-                    // RecipesView stays mounted when the shelf changes, so the
-                    // screen name has to be on the content that comes and goes.
-                    Group {
-                        if recipes.isEmpty {
-                            emptyState
-                        } else {
-                            recipeList
-                        }
+            shelfStack
+                .sheet(isPresented: $showCapture) { RecipeCaptureView() }
+                .fullScreenCover(isPresented: $showFamilyBookAuth, onDismiss: {
+                    guard let recipeID = familyBookAuth.resolve(signedIn: appEnv.auth.isSignedIn) else { return }
+                    Task { @MainActor in
+                        guard let recipe = recipes.first(where: { $0.id == recipeID }) else { return }
+                        presentFamilyBookPrompt(for: recipe)
                     }
-                    .heycatchScreen("Recipes")
-                case .families:
-                    FamiliesView()
-                case .familyBook:
-                    FamilyRecipeBookView()
+                }) {
+                    AuthView()
                 }
-            }
-            .background(Color.surfaceDoodh)
-            .safeAreaInset(edge: .top, spacing: 0) {
-                VStack(spacing: 0) {
-                    SamaanHeader(
-                        subtitle: headerSubtitle
-                    ) { showCapture = true }
-                    Picker("Recipes shelf", selection: $shelf) {
-                        ForEach(Shelf.allCases) { option in
-                            Text(option.rawValue).tag(option)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                    .padding(.horizontal, Samaan.Space.md)
-                    .padding(.bottom, 10)
-                    Rectangle().frame(height: 1).foregroundStyle(Color.borderAkhrotSoft.opacity(0.5))
-                }
-                .background(Color.surfaceDoodh)
-            }
-            .toolbar(.hidden, for: .navigationBar)
-            .sheet(isPresented: $showCapture) { RecipeCaptureView() }
-            .onChange(of: appEnv.familyJoinRequest) { _, _ in shelf = .families }
-            .onAppear { if appEnv.pendingFamilyJoin != nil { shelf = .families } }
-            .fullScreenCover(isPresented: $showFamilyBookAuth, onDismiss: {
-                guard let recipeID = familyBookAuth.resolve(signedIn: appEnv.auth.isSignedIn) else { return }
-                Task { @MainActor in
-                    guard let recipe = recipes.first(where: { $0.id == recipeID }) else { return }
-                    presentFamilyBookPrompt(for: recipe)
-                }
-            }) {
-                AuthView()
-            }
-            .confirmationDialog(
-                recipePrompt?.title ?? "",
-                isPresented: Binding(
-                    get: { recipePrompt != nil },
-                    set: { if !$0 { recipePrompt = nil } }
-                ),
-                titleVisibility: .visible,
-                presenting: recipePrompt
-            ) { prompt in
-                switch prompt {
-                case .delete(let recipe):
-                    Button("Delete", role: .destructive) {
+                .modifier(RecipePromptDialog(
+                    prompt: $recipePrompt,
+                    isUpdatingFamilyBook: isUpdatingFamilyBook,
+                    onDelete: { recipe in
                         appEnv.deleteRecord(recipe, table: "recipes", id: recipe.id)
-                        recipePrompt = nil
+                    },
+                    onShare: { share, recipe in
+                        Task { await commitFamilyBookShare(share, recipe: recipe) }
                     }
-                case .addToFamilyBook(let recipe):
-                    Button(FamilyBookShareCopy.addAction) {
-                        Task { await commitFamilyBookShare(true, recipe: recipe) }
-                    }
-                    .disabled(isUpdatingFamilyBook)
-                case .removeFromFamilyBook(let recipe):
-                    Button(FamilyBookShareCopy.removeAction) {
-                        Task { await commitFamilyBookShare(false, recipe: recipe) }
-                    }
-                    .disabled(isUpdatingFamilyBook)
+                ))
+                .alert(FamilyBookShareCopy.uploadFailedTitle, isPresented: Binding(
+                    get: { familyBookError != nil },
+                    set: { if !$0 { familyBookError = nil } }
+                )) {
+                    Button("OK") { familyBookError = nil }
+                } message: {
+                    Text(familyBookError ?? "")
                 }
-                Button("Cancel", role: .cancel) { recipePrompt = nil }
-            } message: { prompt in
-                if let message = prompt.message {
-                    Text(message)
-                }
-            }
-            .alert(FamilyBookShareCopy.uploadFailedTitle, isPresented: Binding(
-                get: { familyBookError != nil },
-                set: { if !$0 { familyBookError = nil } }
-            )) {
-                Button("OK") { familyBookError = nil }
-            } message: {
-                Text(familyBookError ?? "")
-            }
         }
     }
 
-    private var headerSubtitle: String {
-        switch shelf {
-        case .yours:
-            return recipes.isEmpty
-                ? "Capture a family recipe"
-                : "\(recipes.count) recipe\(recipes.count == 1 ? "" : "s") saved"
-        case .families:
-            return "Private cookbooks only members can see"
-        case .familyBook:
-            return "Transcripts and links a cook shared"
+    private var shelfStack: some View {
+        Group {
+            switch shelf {
+            case .yours:
+                // RecipesView stays mounted when the shelf changes, so the
+                // screen name has to be on the content that comes and goes.
+                Group {
+                    if recipes.isEmpty {
+                        emptyState
+                    } else {
+                        recipeList
+                    }
+                }
+                .heycatchScreen("Recipes")
+            case .families:
+                FamiliesView()
+            case .familyBook:
+                FamilyRecipeBookView()
+            }
         }
+        .background(Color.surfaceDoodh)
+        .safeAreaInset(edge: .top, spacing: 0) { shelfPicker }
+        .navigationTitle("Recipes")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button("Capture a recipe", systemImage: "plus") { showCapture = true }
+            }
+        }
+        .onChange(of: appEnv.familyJoinRequest) { _, _ in shelf = .families }
+        .onAppear { if appEnv.pendingFamilyJoin != nil { shelf = .families } }
+    }
+
+    private var shelfPicker: some View {
+        Picker("Recipes shelf", selection: $shelf) {
+            ForEach(Shelf.allCases) { option in
+                Text(option.rawValue).tag(option)
+            }
+        }
+        .pickerStyle(.segmented)
+        .padding(.horizontal, Samaan.Space.md)
+        .padding(.vertical, 8)
+        .background(Color.surfaceDoodh)
     }
 
     // MARK: - Empty state
@@ -218,6 +189,49 @@ struct RecipesView: View {
             try await FamilyBookShareCommit.send(share, recipe: recipe, context: context, sync: appEnv.syncManager)
         } catch {
             familyBookError = error.localizedDescription
+        }
+    }
+}
+
+/// Pulled out of `RecipesView.body` so the shelf and its dialogs type-check separately.
+private struct RecipePromptDialog: ViewModifier {
+    @Binding var prompt: RecipePrompt?
+    let isUpdatingFamilyBook: Bool
+    let onDelete: (Recipe) -> Void
+    let onShare: (Bool, Recipe) -> Void
+
+    func body(content: Content) -> some View {
+        content.confirmationDialog(
+            prompt?.title ?? "",
+            isPresented: Binding(
+                get: { prompt != nil },
+                set: { if !$0 { prompt = nil } }
+            ),
+            titleVisibility: .visible,
+            presenting: prompt
+        ) { prompt in
+            switch prompt {
+            case .delete(let recipe):
+                Button("Delete", role: .destructive) {
+                    onDelete(recipe)
+                    self.prompt = nil
+                }
+            case .addToFamilyBook(let recipe):
+                Button(FamilyBookShareCopy.addAction) {
+                    onShare(true, recipe)
+                }
+                .disabled(isUpdatingFamilyBook)
+            case .removeFromFamilyBook(let recipe):
+                Button(FamilyBookShareCopy.removeAction) {
+                    onShare(false, recipe)
+                }
+                .disabled(isUpdatingFamilyBook)
+            }
+            Button("Cancel", role: .cancel) { self.prompt = nil }
+        } message: { prompt in
+            if let message = prompt.message {
+                Text(message)
+            }
         }
     }
 }

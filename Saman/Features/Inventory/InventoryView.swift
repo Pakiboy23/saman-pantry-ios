@@ -85,10 +85,24 @@ struct InventoryView: View {
             .scrollContentBackground(.hidden)
             .accessibilityIdentifier("screenshot.pantry")
             .heycatchScreen("Pantry")
-            .safeAreaInset(edge: .top, spacing: 0) {
-                topHeader
+            .navigationTitle("Pantry")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Settings", systemImage: "gearshape") { showSettings = true }
+                }
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Add item", systemImage: "plus") { showAdd = true }
+                }
             }
-            .toolbar(.hidden, for: .navigationBar)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if !lowItems.isEmpty {
+                    LowStockBanner(count: lowItems.count)
+                        .padding(.top, 8)
+                        .padding(.bottom, 4)
+                        .background(Color.surfaceDoodh)
+                }
+            }
             .sheet(isPresented: $showAdd) { AddItemView() }
             .sheet(isPresented: $showSettings) { SettingsView() }
             .confirmationDialog(
@@ -106,68 +120,6 @@ struct InventoryView: View {
                 }
                 Button("Cancel", role: .cancel) { pendingDeleteItem = nil }
             }
-        }
-    }
-
-    // MARK: - Sticky top header
-
-    private var topHeader: some View {
-        VStack(spacing: 0) {
-            HStack(alignment: .bottom) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Samaan")
-                        .font(.pantryDisplay)
-                        .foregroundStyle(Color.inkKohl)
-                    Text(greetingSubtitle)
-                        .font(.system(size: 13))
-                        .foregroundStyle(Color.inkKohlSoft)
-                }
-                Spacer()
-                // Settings
-                Button { showSettings = true } label: {
-                    Image(systemName: "gearshape")
-                        .font(.system(size: 16))
-                        .foregroundStyle(Color.inkKohlSoft)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .accessibilityLabel("Settings")
-                // Add item
-                Button {
-                    showAdd = true
-                } label: {
-                    Image(systemName: "plus")
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(Color.surfaceDoodh)
-                        .frame(width: 36, height: 36)
-                        .background(Color.brandSaag, in: RoundedRectangle(cornerRadius: 10))
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .accessibilityLabel("Add item")
-            }
-            .padding(.horizontal, Samaan.Space.md)
-            .padding(.vertical, 12)
-
-            if !lowItems.isEmpty {
-                LowStockBanner(count: lowItems.count)
-                    .padding(.bottom, 8)
-            }
-
-            Rectangle()
-                .frame(height: 1)
-                .foregroundStyle(Color.borderAkhrotSoft.opacity(0.5))
-                .padding(.top, 4)
-        }
-        .background(Color.surfaceDoodh)
-    }
-
-    private var greetingSubtitle: String {
-        let hour = Calendar.current.component(.hour, from: Date())
-        switch hour {
-        case 5..<12:  return "Good morning"
-        case 12..<17: return "Good afternoon"
-        default:      return "Good evening"
         }
     }
 }
