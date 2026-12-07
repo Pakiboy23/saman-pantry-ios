@@ -4,6 +4,7 @@ import SwiftData
 
 struct ScannerView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
     @Query private var items: [Item]
     @Query private var products: [Product]
 
@@ -69,6 +70,11 @@ struct ScannerView: View {
                         .accessibilityLabel("Close scanner")
                 }
             }
+            // The camera draws under the bar. An opaque surface keeps Close and Scan
+            // off the live feed, and the bar's color scheme matches that surface.
+            .toolbarBackground(Color.surfaceDoodh, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarColorScheme(colorScheme, for: .navigationBar)
             .heycatchScreen("Barcode Scanner")
         }
     }
