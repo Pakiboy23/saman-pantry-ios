@@ -1,40 +1,5 @@
 import SwiftUI
 
-// MARK: - Wordmark Header
-
-struct SamaanHeader: View {
-    var subtitle: String = "Your pantry, organised"
-    var trailingAction: (() -> Void)? = nil
-
-    var body: some View {
-        HStack(alignment: .bottom) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Samaan")
-                    .font(.pantryDisplay)
-                    .foregroundStyle(Color.inkKohl)
-                Text(subtitle)
-                    .font(.system(size: 13))
-                    .foregroundStyle(Color.inkKohlSoft)
-            }
-            Spacer()
-            if let action = trailingAction {
-                Button(action: action) {
-                    Image(systemName: "plus")
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(Color.surfaceDoodh)
-                        .frame(width: 36, height: 36)
-                        .background(Color.brandSaag, in: RoundedRectangle(cornerRadius: 10))
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .accessibilityLabel("Add")
-            }
-        }
-        .padding(.horizontal, Samaan.Space.md)
-        .padding(.vertical, 12)
-    }
-}
-
 // MARK: - Low Stock Alert Banner
 
 struct LowStockBanner: View {
@@ -44,9 +9,9 @@ struct LowStockBanner: View {
         HStack(spacing: 10) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .foregroundStyle(Color.accentAnaar)
-                .font(.system(size: 14))
+                .font(.subheadline)
             Text("\(count) item\(count == 1 ? "" : "s") \(count == 1 ? "needs" : "need") restocking.")
-                .font(.system(size: 13, weight: .medium))
+                .font(.footnote.weight(.medium))
                 .foregroundStyle(Color.accentAnaar)
                 .multilineTextAlignment(.leading)
             Spacer()
@@ -65,13 +30,16 @@ struct SamaanSectionHeader: View {
     let title: String
     let color: Color
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         HStack(spacing: 8) {
             Text(title.uppercased())
-                .font(.system(size: 11, weight: .semibold))
+                .font(.caption2.weight(.semibold))
                 .foregroundStyle(color)
-                .kerning(0.8)
-                .fixedSize()
+                .kerning(dynamicTypeSize.isAccessibilitySize ? 0 : 0.8)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
+                .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
                 // Read "Running low", not spelled-out caps, and show up in the headings rotor.
                 .accessibilityLabel(title)
                 .accessibilityAddTraits(.isHeader)
@@ -91,52 +59,71 @@ struct SamaanSectionHeader: View {
 struct ItemCard: View {
     let item: Item
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .title2) private var iconTile: CGFloat = 46
+
     var body: some View {
-        HStack(spacing: 12) {
-            // Emoji icon
-            Text(item.emoji)
-                .font(.system(size: 22))
-                .frame(width: 46, height: 46)
-                .background(Color.surfaceAtta, in: RoundedRectangle(cornerRadius: 10))
-                .accessibilityHidden(true)
-
-            // Name + detail
-            VStack(alignment: .leading, spacing: 3) {
-                Text(item.name)
-                    .font(.system(size: 15, weight: .medium))
-                    .foregroundStyle(Color.inkKohl)
-                    .lineLimit(1)
-                if item.isExpired {
-                    Text("Expired")
-                        .font(.system(size: 12))
-                        .foregroundStyle(Color.accentAnaar)
-                } else if item.isExpiringSoon {
-                    Text("Expiring soon")
-                        .font(.system(size: 12))
-                        .foregroundStyle(Color.accentMasala)
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 12) {
+                    emojiTile
+                    nameBlock
+                    quantityBlock
                 }
-            }
-
-            Spacer()
-
-            // Quantity + status dot
-            VStack(alignment: .trailing, spacing: 2) {
-                HStack(spacing: 4) {
-                    Text(item.stockStatus.dot)
-                        .font(.system(size: 10))
-                        .foregroundStyle(item.stockStatus.color)
-                        .accessibilityLabel(item.stockStatus.accessibilityLabel)
-                    Text("\(item.quantity)")
-                        .font(.samaanMono(18).weight(.semibold))
-                        .foregroundStyle(item.stockStatus.color)
+            } else {
+                HStack(spacing: 12) {
+                    emojiTile
+                    nameBlock
+                    Spacer(minLength: 8)
+                    quantityBlock
                 }
-                Text(item.unit)
-                    .font(.system(size: 11))
-                    .foregroundStyle(Color.inkKohlSoft)
             }
         }
         .padding(12)
         .samaanCard()
+    }
+
+    private var emojiTile: some View {
+        Text(item.emoji)
+            .font(.title2)
+            .frame(width: iconTile, height: iconTile)
+            .background(Color.surfaceAtta, in: RoundedRectangle(cornerRadius: 10))
+            .accessibilityHidden(true)
+    }
+
+    private var nameBlock: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(item.name)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(Color.inkKohl)
+                .samaanNameLineLimit()
+            if item.isExpired {
+                Text("Expired")
+                    .font(.caption)
+                    .foregroundStyle(Color.accentAnaar)
+            } else if item.isExpiringSoon {
+                Text("Expiring soon")
+                    .font(.caption)
+                    .foregroundStyle(Color.accentMasala)
+            }
+        }
+    }
+
+    private var quantityBlock: some View {
+        VStack(alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
+            HStack(spacing: 4) {
+                Text(item.stockStatus.dot)
+                    .font(.caption2)
+                    .foregroundStyle(item.stockStatus.color)
+                    .accessibilityLabel(item.stockStatus.accessibilityLabel)
+                Text("\(item.quantity)")
+                    .font(.samaanMono(18).weight(.semibold))
+                    .foregroundStyle(item.stockStatus.color)
+            }
+            Text(item.unit)
+                .font(.caption2)
+                .foregroundStyle(Color.inkKohlSoft)
+        }
     }
 }
 
@@ -197,7 +184,7 @@ struct SamaanSwipeToDelete<Content: View>: View {
     let content: Content
 
     @State private var offset: CGFloat = 0
-    private let revealWidth: CGFloat = 76
+    @ScaledMetric(relativeTo: .body) private var revealWidth: CGFloat = 76
 
     init(
         id: UUID,
@@ -215,7 +202,7 @@ struct SamaanSwipeToDelete<Content: View>: View {
         ZStack(alignment: .trailing) {
             Button(role: .destructive, action: onDelete) {
                 Image(systemName: "trash")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.callout.weight(.semibold))
                     .foregroundStyle(Color.surfaceDoodh)
                     .frame(width: revealWidth)
                     .frame(maxHeight: .infinity)
@@ -269,14 +256,16 @@ struct SamaanEmptyState: View {
     let title: String
     let message: String
 
+    @ScaledMetric(relativeTo: .largeTitle) private var emojiSize: CGFloat = 48
+
     var body: some View {
         VStack(spacing: 12) {
-            Text(emoji).font(.system(size: 48))
+            Text(emoji).font(.system(size: emojiSize))
             Text(title)
                 .font(.pantrySectionHead)
                 .foregroundStyle(Color.inkKohl)
             Text(message)
-                .font(.system(size: 14))
+                .font(.subheadline)
                 .foregroundStyle(Color.inkKohlSoft)
                 .multilineTextAlignment(.center)
         }
@@ -303,7 +292,7 @@ struct SamaanLegalLinks: View {
                 legalLink("Support", Config.supportURL)
             }
         }
-        .font(.system(size: 12))
+        .font(.caption)
         .multilineTextAlignment(.center)
         .accessibilityElement(children: .contain)
     }

@@ -45,23 +45,23 @@ struct RecipesView: View {
             }
             .background(Color.surfaceDoodh)
             .safeAreaInset(edge: .top, spacing: 0) {
-                VStack(spacing: 0) {
-                    SamaanHeader(
-                        subtitle: headerSubtitle
-                    ) { showCapture = true }
-                    Picker("Recipes shelf", selection: $shelf) {
-                        ForEach(Shelf.allCases) { option in
-                            Text(option.rawValue).tag(option)
-                        }
+                Picker("Recipes shelf", selection: $shelf) {
+                    ForEach(Shelf.allCases) { option in
+                        Text(option.rawValue).tag(option)
                     }
-                    .pickerStyle(.segmented)
-                    .padding(.horizontal, Samaan.Space.md)
-                    .padding(.bottom, 10)
-                    Rectangle().frame(height: 1).foregroundStyle(Color.borderAkhrotSoft.opacity(0.5))
                 }
+                .pickerStyle(.segmented)
+                .padding(.horizontal, Samaan.Space.md)
+                .padding(.vertical, 8)
                 .background(Color.surfaceDoodh)
             }
-            .toolbar(.hidden, for: .navigationBar)
+            .navigationTitle("Recipes")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Capture a recipe", systemImage: "plus") { showCapture = true }
+                }
+            }
             .sheet(isPresented: $showCapture) { RecipeCaptureView() }
             .onChange(of: appEnv.familyJoinRequest) { _, _ in shelf = .families }
             .onAppear { if appEnv.pendingFamilyJoin != nil { shelf = .families } }
@@ -114,19 +114,6 @@ struct RecipesView: View {
             } message: {
                 Text(familyBookError ?? "")
             }
-        }
-    }
-
-    private var headerSubtitle: String {
-        switch shelf {
-        case .yours:
-            return recipes.isEmpty
-                ? "Capture a family recipe"
-                : "\(recipes.count) recipe\(recipes.count == 1 ? "" : "s") saved"
-        case .families:
-            return "Private cookbooks only members can see"
-        case .familyBook:
-            return "Transcripts and links a cook shared"
         }
     }
 

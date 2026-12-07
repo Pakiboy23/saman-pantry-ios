@@ -40,31 +40,6 @@ struct ScannerView: View {
                         Color.black.opacity(0.45).ignoresSafeArea()
                     }
 
-                    // Top wordmark
-                    VStack {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Samaan")
-                                    .font(.pantryDisplay)
-                                    .foregroundStyle(.white)
-                                Text("Tap a barcode to scan")
-                                    .font(.system(size: 12))
-                                    .foregroundStyle(.white.opacity(0.7))
-                            }
-                            Spacer()
-                            Button { dismiss() } label: {
-                                Image(systemName: "xmark")
-                                    .font(.system(size: 16, weight: .semibold))
-                                    .foregroundStyle(.white)
-                                    .frame(width: 36, height: 36)
-                            }
-                            .accessibilityLabel("Close scanner")
-                        }
-                        .padding(.horizontal, Samaan.Space.md)
-                        .padding(.top, 8)
-                        Spacer()
-                    }
-
                     // Result / status card at bottom
                     VStack {
                         Spacer()
@@ -86,7 +61,14 @@ struct ScannerView: View {
                     }
                 }
             }
-            .toolbar(.hidden, for: .navigationBar)
+            .navigationTitle("Scan")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Close", systemImage: "xmark") { dismiss() }
+                        .accessibilityLabel("Close scanner")
+                }
+            }
             .heycatchScreen("Barcode Scanner")
         }
     }

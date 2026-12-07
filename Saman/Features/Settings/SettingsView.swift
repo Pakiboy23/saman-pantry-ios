@@ -3,6 +3,7 @@ import RevenueCatUI
 
 struct SettingsView: View {
     @Environment(\.appEnv) private var appEnv
+    @Environment(\.dismiss) private var dismiss
     @State private var showSignOutConfirm = false
     @State private var showPaywall = false
     @State private var showCustomerCenter = false
@@ -222,14 +223,13 @@ struct SettingsView: View {
             }
             .background(Color.surfaceDoodh)
             .scrollContentBackground(.hidden)
-            .safeAreaInset(edge: .top, spacing: 0) {
-                VStack(spacing: 0) {
-                    SamaanHeader(subtitle: "Preferences & account")
-                    Rectangle().frame(height: 1).foregroundStyle(Color.borderAkhrotSoft.opacity(0.5))
+            .navigationTitle("Settings")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
                 }
-                .background(Color.surfaceDoodh)
             }
-            .toolbar(.hidden, for: .navigationBar)
             .confirmationDialog("Sign out of Samaan?", isPresented: $showSignOutConfirm, titleVisibility: .visible) {
                 Button("Sign Out", role: .destructive) {
                     Task {
